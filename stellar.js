@@ -9,8 +9,39 @@
  * ledger keys can be built directly rather than enumerated.
  */
 
-const RPC_URL = 'https://mainnet.sorobanrpc.com'
-const NETWORK_PASSPHRASE = StellarSdk.Networks.PUBLIC
+const NETWORKS = {
+  mainnet: {
+    name: 'mainnet',
+    rpcUrl: 'https://mainnet.sorobanrpc.com',
+    passphrase: StellarSdk.Networks.PUBLIC,
+    chainId: 1201081091099710,
+    // `tokens.json` names its network the way the SDK does
+    manifestNetwork: 'public',
+  },
+  testnet: {
+    name: 'testnet',
+    rpcUrl: 'https://soroban-testnet.stellar.org',
+    passphrase: StellarSdk.Networks.TESTNET,
+    chainId: 1201081091099711,
+    manifestNetwork: 'testnet',
+  },
+}
+
+/**
+ * Mainnet unless the URL says `?network=testnet`. Any other value is `null`
+ * rather than mainnet, so a mistyped testnet link cannot quietly have someone
+ * sign on mainnet; `main()` refuses to start on it.
+ */
+const requestedNetwork = new URLSearchParams(location.search).get('network')
+const NETWORK =
+  requestedNetwork === null
+    ? NETWORKS.mainnet
+    : Object.hasOwn(NETWORKS, requestedNetwork)
+      ? NETWORKS[requestedNetwork]
+      : null
+
+const RPC_URL = NETWORK?.rpcUrl
+const NETWORK_PASSPHRASE = NETWORK?.passphrase
 
 /** Reserve locked per subentry, in XLM. A trustline is one subentry. */
 const BASE_RESERVE = 0.5

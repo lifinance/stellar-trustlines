@@ -43,6 +43,31 @@ const renderManifestMeta = (manifest) => {
   $('manifest-meta').textContent = parts.join(' · ')
 }
 
+/** The same page on the other network, keeping the address being checked. */
+const networkUrl = (name) => {
+  const url = new URL(location.href)
+  if (name === 'mainnet') url.searchParams.delete('network')
+  else url.searchParams.set('network', name)
+  return url.toString()
+}
+
+/**
+ * Says which network the page works on. Testnet is the unusual case and gets a
+ * banner, since a wallet left on mainnet is the likely mistake there.
+ */
+const renderNetwork = () => {
+  const el = $('network-note')
+  if (NETWORK.name === 'testnet') {
+    el.className = 'status warn'
+    el.innerHTML = `<strong>Testnet.</strong> Trustlines created here exist only on
+      Stellar testnet; switch your wallet to Testnet too.
+      <a href="${escapeHtml(networkUrl('mainnet'))}">Back to mainnet</a>`
+  } else {
+    el.innerHTML = `Setting up a testnet account?
+      <a href="${escapeHtml(networkUrl('testnet'))}">Use testnet mode</a>.`
+  }
+}
+
 const STATUS_LABEL = {
   missing: 'Missing',
   present: 'Ready',
