@@ -24,6 +24,15 @@ above and on `localhost`, but not from an HTML file opened off disk.
 Everything runs in your browser. No key ever leaves your wallet, and there is no
 server involved — the page reads the Stellar network directly.
 
+### Testnet
+
+Add `?network=testnet` to the URL
+(**https://lifinance.github.io/stellar-trustlines/?network=testnet**), or follow
+the "Use testnet mode" link on the page. The page then reads Stellar testnet,
+lists LI.FI's testnet assets, and builds transactions for the testnet
+passphrase; a banner says so. Switch your wallet to Testnet as well. The same
+account address can be set up on both networks, one at a time.
+
 ### Before you start
 
 - **Reserve.** Each trustline locks **0.5 XLM** on your account. The page shows
@@ -149,8 +158,8 @@ a phishing attack. Reasonable precautions:
   with nothing loaded from a CDN.
 - **The asset list cannot lie about an issuer.** Whatever the token list says,
   the `CODE:ISSUER` pair behind each token is read from the asset's contract on
-  mainnet and checked by re-deriving the contract address from it. A pair that
-  does not derive its own contract is dropped, not offered.
+  the selected network and checked by re-deriving the contract address from it.
+  A pair that does not derive its own contract is dropped, not offered.
 - **Verify the transaction.** Every operation is listed before you sign, and the
   unsigned XDR is always available if you would rather inspect it in
   [Stellar Lab](https://lab.stellar.org).

@@ -42,6 +42,8 @@ There are no tests, linters or CI in this repo, and the page reads no environmen
 - On the API path, a `CODE:ISSUER` pair is trusted only after re-deriving its Stellar Asset Contract
   address (`tokens.js`). When the API fails, `loadManifest()` returns `tokens.json` as is, without that
   check; do not assume the fallback is verified.
+- Mainnet by default; `?network=testnet` switches every network-specific value (`NETWORKS` in
+  `stellar.js`). `tokens.json` is mainnet-only, so testnet always uses the token API, with no fallback.
 - Trezor is excluded on purpose: its connector pulls Node built-ins that cannot be bundled.
 
 More: [README.md](README.md) (partner guide, `tokens.json` schema, security notes).

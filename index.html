@@ -249,6 +249,17 @@
       p.warn {
         color: var(--warn);
       }
+      .status.warn {
+        color: var(--warn);
+        border-color: var(--warn);
+        background: var(--warn-bg);
+      }
+      .status a {
+        color: inherit;
+      }
+      .badge[hidden] {
+        display: none;
+      }
       p.ok {
         color: var(--ok);
       }
@@ -268,6 +279,7 @@
         whatever is missing. Runs entirely in your browser — no key leaves your
         wallet.
       </p>
+      <p id="network-note" class="muted"></p>
 
       <section class="panel">
         <label for="address">Collector account</label>

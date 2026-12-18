@@ -15,13 +15,11 @@
  * on-chain read gets, for no request at all.
  */
 
-/** LI.FI chain id for Stellar mainnet. */
-const STELLAR_CHAIN_ID = 1201081091099710
-
 /**
  * Asked by chain *type* rather than by chain id: `STL` is already a valid value
  * and answers with an empty list until the chain goes live, where an id the API
- * does not know yet is a 400. The id then filters the answer down to mainnet.
+ * does not know yet is a 400. `NETWORK.chainId` then filters the answer down to
+ * the page's network.
  */
 const TOKENS_URL = 'https://li.quest/v1/tokens?chainTypes=STL'
 
@@ -55,7 +53,7 @@ async function fetchApiTokens() {
   const tokens = Object.values(body.tokens ?? {}).flat()
   return tokens.filter(
     (token) =>
-      token.chainId === STELLAR_CHAIN_ID && Number(token.priceUSD) > 0
+      token.chainId === NETWORK.chainId && Number(token.priceUSD) > 0
   )
 }
 
@@ -300,7 +298,7 @@ async function buildApiManifest(snapshot) {
 
   return {
     schemaVersion: 1,
-    network: 'public',
+    network: NETWORK.manifestNetwork,
     generatedAt: new Date().toISOString(),
     assets,
     source: 'api',
@@ -314,8 +312,8 @@ async function fetchManifest() {
   const response = await fetch(MANIFEST_URL)
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
   const manifest = await response.json()
-  if (manifest.network !== 'public') {
-    throw new Error(`manifest is for ${manifest.network}, not mainnet`)
+  if (manifest.network !== NETWORK.manifestNetwork) {
+    throw new Error(`manifest is for ${manifest.network}, not ${NETWORK.manifestNetwork}`)
   }
   return { ...manifest, source: 'manifest', skipped: {} }
 }

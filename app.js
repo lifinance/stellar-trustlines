@@ -51,7 +51,7 @@ async function load(address) {
     const account = await readAccount(address, state.manifest.assets)
     if (!account.exists) {
       setStatus(
-        'That account does not exist on mainnet yet — it needs to be funded first.',
+        `That account does not exist on ${NETWORK.name} yet — it needs to be funded first.`,
         'error'
       )
       return
@@ -199,6 +199,15 @@ function wireActions() {
 // ----------------------------------------------------------------- Boot
 
 async function main() {
+  if (NETWORK === null) {
+    setStatus(
+      `Unknown network "${requestedNetwork}". Use ?network=testnet, or no network parameter for mainnet.`,
+      'error'
+    )
+    return
+  }
+  renderNetwork()
+
   setStatus('Loading the token list…')
   try {
     state.manifest = await loadManifest()
