@@ -330,12 +330,26 @@ const EXPLANATIONS = {
   txFailed: 'An operation failed; the most likely cause is an unfunded reserve.',
 }
 
+/**
+ * A signature for the wrong network fails as `txBadAuth`, the same code as a
+ * missing multisig signer. On testnet the wrong network is the likelier cause:
+ * some wallets (LOBSTR) ignore the passphrase the page asks for and sign for
+ * whatever network they are set to.
+ */
+function explain(code) {
+  const explanation = EXPLANATIONS[code] ?? ''
+  const mayBeWrongNetwork = code === 'txBadAuth' && NETWORK.name === 'testnet'
+  return mayBeWrongNetwork
+    ? `${explanation} Or your wallet signed for mainnet: switch it to Testnet. Some wallets, like LOBSTR, ignore the network this page asks for.`
+    : explanation
+}
+
 /** Submits a signed transaction and polls until the network reports an outcome. */
 async function submitTransaction(signedXdr) {
   const sent = await rpc('sendTransaction', { transaction: signedXdr })
   if (sent.status === 'ERROR') {
     const code = describeResult(sent.errorResultXdr)
-    throw new Error(`${code}. ${EXPLANATIONS[code] ?? ''}`.trim())
+    throw new Error(`${code}. ${explain(code)}`.trim())
   }
 
   const attempts = Math.ceil(POLL_TIMEOUT_MS / POLL_INTERVAL_MS)
@@ -345,7 +359,7 @@ async function submitTransaction(signedXdr) {
     if (result.status === 'SUCCESS') return sent.hash
     if (result.status === 'FAILED') {
       const code = describeResult(result.resultXdr)
-      throw new Error(`${code}. ${EXPLANATIONS[code] ?? ''}`.trim())
+      throw new Error(`${code}. ${explain(code)}`.trim())
     }
   }
   throw new Error(`Timed out waiting for ${sent.hash}`)
